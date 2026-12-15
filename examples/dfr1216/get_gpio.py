@@ -12,13 +12,51 @@
 import sys
 import time
 
-for _path in (".", "..", "../..", "/", "/lib", "/sd", "/sd/lib", "lib", "k10_extension_library", "/k10_extension_library", "/sd/k10_extension_library"):
-    if _path not in sys.path:
-        sys.path.append(_path)
-try:
-    from DFRobot_UnihikerExpansion_K10 import DFRobot_UnihikerExpansion_K10
-except ImportError:
-    raise ImportError("Copy DFRobot_UnihikerExpansion_K10.py to /, /lib, /sd, or /k10_extension_library")
+_SEP = chr(92)
+
+
+def _parent(path):
+    path = path.rstrip("/")
+    path = path.rstrip(_SEP)
+    index = max(path.rfind("/"), path.rfind(_SEP))
+    if index < 0:
+        return ""
+    if index == 0:
+        return "/"
+    return path[:index]
+
+
+def _add_path(path):
+    if path and path not in sys.path:
+        sys.path.append(path)
+
+
+def _load_library():
+    try:
+        from DFRobot_UnihikerExpansion_K10 import DFRobot_UnihikerExpansion_K10
+        return DFRobot_UnihikerExpansion_K10
+    except ImportError:
+        pass
+    for path in ("/", "/lib"):
+        _add_path(path)
+    try:
+        script = __file__
+    except NameError:
+        script = ""
+    if script:
+        folder = _parent(script)
+        _add_path(folder)
+        _add_path(_parent(_parent(folder)))
+    else:
+        _add_path("../..")
+    try:
+        from DFRobot_UnihikerExpansion_K10 import DFRobot_UnihikerExpansion_K10
+        return DFRobot_UnihikerExpansion_K10
+    except ImportError:
+        raise ImportError("Copy DFRobot_UnihikerExpansion_K10.py to /, /lib, the example folder, or keep it in the library folder")
+
+
+DFRobot_UnihikerExpansion_K10 = _load_library()
 
 
 def main():
